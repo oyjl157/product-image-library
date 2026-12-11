@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品详情 · UHARBOUR 产品图片库</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;line-height:1.5;color:#1f2937;background:#eef2f7}
+.wrap{max-width:720px;margin:0 auto}
+.back{display:inline-block;margin:8px 0 12px;color:#2563eb;text-decoration:none;font-size:14px}
+.detail{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.detail h2{margin:0;font-size:20px}
+.detail .meta{color:#6b7280;font-size:13px;margin-top:4px}
+.detail h3{font-size:16px;margin:18px 0 6px}
+.detail .imgbox{min-height:160px;background:#e5e7eb;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:13px;margin-top:6px}
+.detail .imgbox img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+.detail a{color:#2563eb}
+.empty{text-align:center;color:#6b7280;margin-top:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← 返回图片库</a>
+<div id="detail"></div>
+<div class="empty" id="empty" style="display:none">没找到这个产品，<a href="index.html">返回图片库</a></div>
+</div>
+<script>
+const sku=new URLSearchParams(location.search).get("sku");
+fetch("products.json").then(r=>r.json()).then(list=>{
+  const p=list.find(x=>x.sku===sku);
+  if(!p){document.getElementById("empty").style.display="block";return;}
+  document.title=p.sku+" · UHARBOUR 产品图片库";
+  document.getElementById("detail").innerHTML=`
+  <div class="detail">
+    <h2>${p.sku}</h2>
+    <div class="meta">ASIN：${p.asin||"待补"} · 分类：${p.cat} · 状态：${p.status} · 更新：${p.updated||"待补"} · CA$${p.price}</div>
+    <p style="font-size:14px">${p.name}</p>
+    <h3>主图</h3>
+    <div class="imgbox"><img src="images/${p.sku}_主图.jpg" onerror="this.remove()"><span>${p.sku}_主图.jpg · 待上传</span></div>
+    <h3>A+ 图片 · 电脑端（1464×600）</h3>
+    <div class="imgbox"><img src="images/${p.sku}_A+_模块1_电脑.jpg" onerror="this.remove()"><span>${p.sku}_A+_模块1_电脑.jpg · 待上传</span></div>
+    <h3>A+ 图片 · 手机端（1200×900）</h3>
+    <div class="imgbox"><img src="images/${p.sku}_A+_模块1_手机.jpg" onerror="this.remove()"><span>${p.sku}_A+_模块1_手机.jpg · 待上传</span></div>
+    ${p.asin?`<p><a href="https://www.amazon.ca/dp/${p.asin}" target="_blank">打开亚马逊前台核对 →</a></p>`:""}
+  </div>`;
+});
+</script>
+</body>
+</html>
