@@ -21,7 +21,7 @@ header p{color:#6b7280;margin:4px 0 0}
 .card .img img{width:100%;height:100%;object-fit:cover;display:block}
 .card .body{padding:12px}
 .card .sku{font-weight:800;font-size:16px}
-.card .name{color:#374151;font-size:14px;margin-top:2px}
+.card .name{color:#374151;font-size:13px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .meta{color:#6b7280;font-size:12px;margin-top:6px}
 .tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;background:#dcfce7;color:#166534}
 .detail{background:#fff;border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
@@ -46,22 +46,18 @@ header p{color:#6b7280;margin:4px 0 0}
 <div class="empty" id="empty" style="display:none">没找到，换个关键词试试</div>
 <div id="detail"></div>
 </div>
-
 <script>
-const products=[
-{sku:"UHXM024",asin:"B0FRMBKHNG",name:"数显扭力扳手套装",cat:"扭力扳手",status:"在售",updated:"2026-12-08"},
-{sku:"UHXM011",asin:"",name:"数显扭力扳手 3/8",cat:"扭力扳手",status:"在售",updated:"2026-12-08"},
-{sku:"UHXM017",asin:"",name:"扭力扳手",cat:"扭力扳手",status:"在售",updated:""},
-{sku:"UHXM016",asin:"B0DMSSTGF7",name:"辐条扭力扳手",cat:"扭力扳手",status:"在售",updated:"2026-12-11"},
-{sku:"TIS005",asin:"",name:"四轮充气系统",cat:"充气工具",status:"在售",updated:""},
-];
+let products=[];
 let curCat="全部";
-const cats=["全部",...new Set(products.map(p=>p.cat))];
-document.getElementById("filters").innerHTML=cats.map(c=>`<button class="${c===curCat?"active":""}" onclick="setCat('${c}')">${c}</button>`).join("");
+fetch("products.json").then(r=>r.json()).then(d=>{products=d;buildFilters();render();});
+function buildFilters(){
+  const cats=["全部",...new Set(products.map(p=>p.cat))];
+  document.getElementById("filters").innerHTML=cats.map(c=>`<button class="${c===curCat?"active":""}" onclick="setCat('${c}')">${c}</button>`).join("");
+}
 function setCat(c){curCat=c;document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("active",b.textContent===c));render()}
 function render(){
   const q=(document.getElementById("q").value||"").toLowerCase();
-  const list=products.filter(p=>(curCat==="全部"||p.cat===curCat)&&(p.sku.toLowerCase().includes(q)||(p.asin||"").toLowerCase().includes(q)||p.name.includes(q)||p.cat.includes(q)));
+  const list=products.filter(p=>(curCat==="全部"||p.cat===curCat)&&(p.sku.toLowerCase().includes(q)||(p.asin||"").toLowerCase().includes(q)||p.name.toLowerCase().includes(q)||p.cat.includes(q)));
   document.getElementById("empty").style.display=list.length?"none":"block";
   document.getElementById("grid").innerHTML=list.map(p=>`
   <div class="card" onclick="show('${p.sku}')">
@@ -69,7 +65,7 @@ function render(){
     <div class="body">
       <div class="sku">${p.sku} <span class="tag">${p.status}</span></div>
       <div class="name">${p.name}</div>
-      <div class="meta">ASIN：${p.asin||"待补"}<br>分类：${p.cat} · 更新：${p.updated||"待补"}</div>
+      <div class="meta">ASIN：${p.asin||"待补"}<br>分类：${p.cat} · CA$${p.price}</div>
     </div>
   </div>`).join("");
 }
@@ -77,8 +73,9 @@ function show(sku){
   const p=products.find(x=>x.sku===sku);if(!p)return;
   document.getElementById("detail").innerHTML=`
   <div class="detail">
-    <h2>${p.sku} · ${p.name}</h2>
-    <div class="meta">ASIN：${p.asin||"待补"} · 分类：${p.cat} · 状态：${p.status} · 更新：${p.updated||"待补"}</div>
+    <h2>${p.sku}</h2>
+    <div class="meta">ASIN：${p.asin||"待补"} · 分类：${p.cat} · 状态：${p.status} · 更新：${p.updated||"待补"} · CA$${p.price}</div>
+    <p style="font-size:14px">${p.name}</p>
     <h3>主图</h3>
     <div class="imgbox"><img src="images/${p.sku}_主图.jpg" onerror="this.remove()"><span>${p.sku}_主图.jpg · 待上传</span></div>
     <h3>A+ 图片 · 电脑端（1464×600）</h3>
@@ -89,7 +86,6 @@ function show(sku){
   </div>`;
   document.getElementById("detail").scrollIntoView({behavior:"smooth"});
 }
-render();
 </script>
 </body>
 </html>
