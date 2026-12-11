@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UHARBOUR 产品图片库</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;line-height:1.5;color:#1f2937;background:#eef2f7}
+.wrap{max-width:980px;margin:0 auto}
+header{text-align:center;margin:8px 0 16px}
+header h1{font-size:26px;margin:0}
+header p{color:#6b7280;margin:4px 0 0}
+.search{width:100%;padding:12px;margin-top:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px}
+.filters{margin-top:12px}
+.filters button{padding:8px 14px;margin:0 6px 6px 0;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;border-radius:20px;font-size:14px;cursor:pointer}
+.filters button.active{background:#2563eb;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);cursor:pointer}
+.card .img{height:180px;background:#e5e7eb;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:14px}
+.card .img img{width:100%;height:100%;object-fit:cover;display:block}
+.card .body{padding:12px}
+.card .sku{font-weight:800;font-size:16px}
+.card .name{color:#374151;font-size:14px;margin-top:2px}
+.card .meta{color:#6b7280;font-size:12px;margin-top:6px}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;background:#dcfce7;color:#166534}
+.detail{background:#fff;border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.detail h2{margin:0;font-size:20px}
+.detail .meta{color:#6b7280;font-size:13px;margin-top:4px}
+.detail h3{font-size:16px;margin:18px 0 6px}
+.detail .imgbox{height:160px;background:#e5e7eb;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:13px;margin-top:6px}
+.detail .imgbox img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.detail a{color:#2563eb}
+.empty{text-align:center;color:#6b7280;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>UHARBOUR 产品图片库</h1>
+<p>搜 SKU、ASIN 或产品名 · 图片按 SKU 命名放在 images/ 文件夹</p>
+<input class="search" id="q" type="text" placeholder="搜索：比如 UHXM024、B0FRMBKHNG、扭力扳手…" oninput="render()">
+<div class="filters" id="filters"></div>
+</header>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" style="display:none">没找到，换个关键词试试</div>
+<div id="detail"></div>
+</div>
+
+<script>
+const products=[
+{sku:"UHXM024",asin:"B0FRMBKHNG",name:"数显扭力扳手套装",cat:"扭力扳手",status:"在售",updated:"2026-12-08"},
+{sku:"UHXM011",asin:"",name:"数显扭力扳手 3/8",cat:"扭力扳手",status:"在售",updated:"2026-12-08"},
+{sku:"UHXM017",asin:"",name:"扭力扳手",cat:"扭力扳手",status:"在售",updated:""},
+{sku:"UHXM016",asin:"B0DMSSTGF7",name:"辐条扭力扳手",cat:"扭力扳手",status:"在售",updated:"2026-12-11"},
+{sku:"TIS005",asin:"",name:"四轮充气系统",cat:"充气工具",status:"在售",updated:""},
+];
+let curCat="全部";
+const cats=["全部",...new Set(products.map(p=>p.cat))];
+document.getElementById("filters").innerHTML=cats.map(c=>`<button class="${c===curCat?"active":""}" onclick="setCat('${c}')">${c}</button>`).join("");
+function setCat(c){curCat=c;document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("active",b.textContent===c));render()}
+function render(){
+  const q=(document.getElementById("q").value||"").toLowerCase();
+  const list=products.filter(p=>(curCat==="全部"||p.cat===curCat)&&(p.sku.toLowerCase().includes(q)||(p.asin||"").toLowerCase().includes(q)||p.name.includes(q)||p.cat.includes(q)));
+  document.getElementById("empty").style.display=list.length?"none":"block";
+  document.getElementById("grid").innerHTML=list.map(p=>`
+  <div class="card" onclick="show('${p.sku}')">
+    <div class="img"><img src="images/${p.sku}_主图.jpg" alt="${p.sku}" onerror="this.remove()"><span>${p.sku} · 待上传图片</span></div>
+    <div class="body">
+      <div class="sku">${p.sku} <span class="tag">${p.status}</span></div>
+      <div class="name">${p.name}</div>
+      <div class="meta">ASIN：${p.asin||"待补"}<br>分类：${p.cat} · 更新：${p.updated||"待补"}</div>
+    </div>
+  </div>`).join("");
+}
+function show(sku){
+  const p=products.find(x=>x.sku===sku);if(!p)return;
+  document.getElementById("detail").innerHTML=`
+  <div class="detail">
+    <h2>${p.sku} · ${p.name}</h2>
+    <div class="meta">ASIN：${p.asin||"待补"} · 分类：${p.cat} · 状态：${p.status} · 更新：${p.updated||"待补"}</div>
+    <h3>主图</h3>
+    <div class="imgbox"><img src="images/${p.sku}_主图.jpg" onerror="this.remove()"><span>${p.sku}_主图.jpg · 待上传</span></div>
+    <h3>A+ 图片 · 电脑端（1464×600）</h3>
+    <div class="imgbox"><img src="images/${p.sku}_A+_模块1_电脑.jpg" onerror="this.remove()"><span>${p.sku}_A+_模块1_电脑.jpg · 待上传</span></div>
+    <h3>A+ 图片 · 手机端（1200×900）</h3>
+    <div class="imgbox"><img src="images/${p.sku}_A+_模块1_手机.jpg" onerror="this.remove()"><span>${p.sku}_A+_模块1_手机.jpg · 待上传</span></div>
+    ${p.asin?`<p><a href="https://www.amazon.ca/dp/${p.asin}" target="_blank">打开亚马逊前台核对 →</a></p>`:""}
+  </div>`;
+  document.getElementById("detail").scrollIntoView({behavior:"smooth"});
+}
+render();
+</script>
+</body>
+</html>
